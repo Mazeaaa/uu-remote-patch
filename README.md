@@ -101,12 +101,24 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -Revert
 ## 注意
 
 - 修改后的 exe 数字签名失效，不影响运行，但官方修复/安装工具可能提示文件被改动。
-- 本项目只提供补丁脚本，不附带任何官方程序文件；请自行安装官方客户端后使用。
+- Release 里的 Windows 安装包是**官方原文件、未做任何修改**，所有改动都由本地脚本完成；APK 为修改版，签名与原版不同。
 - 修改本地客户端属于个人使用范畴，请自行评估风险。
 
-## 目录
+## 文件说明
 
-```
-patch-uu-remote.ps1   补丁 / 还原脚本（PowerShell 5.1+）
-ANALYSIS.md           逆向分析与定位依据
-```
+| 文件 | 位置 | 作用 |
+|---|---|---|
+| `patch-uu-remote.ps1` | 仓库根目录 / Release 资产 | **核心补丁脚本**，单文件即可运行：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录，另支持 `-SpoofVersion` 版本伪装。 |
+| `uu-remote-patch-v1.1.0.zip` | Release 资产 | **补丁包**，内容 = `patch-uu-remote.ps1` + `README.md` + `ANALYSIS.md`。适合离线分发、不想 clone 仓库时一次性拿走。 |
+| `watch-version.ps1` | 仅仓库根目录 | **可选守护脚本**：常驻比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚。不随 Release 资产分发。 |
+| `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则、已验证事实。 |
+| `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release 资产 | 官方 Windows 4.45.0.4318 安装包（未修改） |
+| `UURemote_Android_4.44.0_noforce.apk` | Release 资产 | 安卓 4.44.0，仅去强制更新弹窗（版本号仍是 4.44） |
+| `UURemote_Android_4.49.0_spoof.apk` | Release 资产 | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
+
+### zip 和 ps1 有什么区别
+
+- **`patch-uu-remote.ps1`**：只有脚本本体（约 12 KB）。只需要打补丁、不需要文档时下这个。
+- **`uu-remote-patch-v1.1.0.zip`**：脚本 + 文档打包（约 9 KB）。里面是同一份 `patch-uu-remote.ps1`，外加 `README.md` 与 `ANALYSIS.md`。
+
+**两者功能完全一致**，zip 只是多带了文档；解压后运行方式与单独下载 ps1 相同。
