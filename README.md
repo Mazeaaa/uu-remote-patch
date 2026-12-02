@@ -33,18 +33,19 @@ A/B 的具体含义、定位方法与证据见 [ANALYSIS.md](ANALYSIS.md)。
 
 ## 下载
 
-预构建包在 [Releases](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)：
+Release 只提供三个文件（[v1.1.0](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)）：
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包，装完再运行本仓库脚本 |
-| Android | [`UURemote_Android_4.44.0_noforce.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.44.0_noforce.apk) | 4.44.0，已去除强制更新弹窗 |
+| Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包（未修改） |
+| Windows 补丁 | [`patch-uu-remote.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote.ps1) | 补丁脚本，装完客户端后运行 |
+| Android | [`UURemote_Android_4.49.0_spoof.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.49.0_spoof.apk) | 4.44 本体 + 4.49 版本号，已去强制更新弹窗 |
 
 校验值：
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
-8A64B176CE1AC7D1F74B022B145286A7EBE6EEC1AD5EC9833CF1C531755E4801  UURemote_Android_4.44.0_noforce.apk
+04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
 
 Android 版与官方签名不同，安装前需先卸载官方版本。
@@ -108,17 +109,12 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -Revert
 
 | 文件 | 位置 | 作用 |
 |---|---|---|
-| `patch-uu-remote.ps1` | 仓库根目录 / Release 资产 | **核心补丁脚本**，单文件即可运行：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录，另支持 `-SpoofVersion` 版本伪装。 |
-| `uu-remote-patch-v1.1.0.zip` | Release 资产 | **补丁包**，内容 = `patch-uu-remote.ps1` + `README.md` + `ANALYSIS.md`。适合离线分发、不想 clone 仓库时一次性拿走。 |
-| `watch-version.ps1` | 仅仓库根目录 | **可选守护脚本**：常驻比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚。不随 Release 资产分发。 |
-| `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则、已验证事实。 |
-| `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release 资产 | 官方 Windows 4.45.0.4318 安装包（未修改） |
-| `UURemote_Android_4.44.0_noforce.apk` | Release 资产 | 安卓 4.44.0，仅去强制更新弹窗（版本号仍是 4.44） |
-| `UURemote_Android_4.49.0_spoof.apk` | Release 资产 | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
+| `patch-uu-remote.ps1` | 仓库根目录 + Release | **核心补丁脚本**：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录，支持 `-SpoofVersion` / `-Revert` / `-DryRun` |
+| `watch-version.ps1` | 仅仓库根目录 | **可选守护脚本**：比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚 |
+| `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则 |
+| `UURemote_Android_4.44.0_noforce.apk` | 仓库根目录 | 安卓 4.44.0，**仅去强制更新弹窗**（版本号仍为 4.44，历史版本，不随 Release 分发） |
+| `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release | 官方 Windows 4.45.0.4318 安装包（未修改） |
+| `UURemote_Android_4.49.0_spoof.apk` | Release | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
 
-### zip 和 ps1 有什么区别
+> Release 资产只有三个：Windows 安装包、补丁脚本、Android 伪装版。其余文件都在仓库根目录直接可见。
 
-- **`patch-uu-remote.ps1`**：只有脚本本体（约 12 KB）。只需要打补丁、不需要文档时下这个。
-- **`uu-remote-patch-v1.1.0.zip`**：脚本 + 文档打包（约 9 KB）。里面是同一份 `patch-uu-remote.ps1`，外加 `README.md` 与 `ANALYSIS.md`。
-
-**两者功能完全一致**，zip 只是多带了文档；解压后运行方式与单独下载 ps1 相同。
