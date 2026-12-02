@@ -20,6 +20,7 @@
 #>
 param(
   [string]$ExePath,
+  [string]$SpoofVersion = "",
   [switch]$Revert,
   [switch]$DryRun,
   [switch]$Heuristic,
@@ -213,6 +214,15 @@ $script:bytes = [System.IO.File]::ReadAllBytes($target)
 $latin = $ASCII.GetString($script:bytes)
 $secs = Get-Sections $script:bytes
 
+# optional version spoof (A patch conflicts with it, see ANALYSIS.md)
+if ($SpoofVersion) {
+  if ($SpoofVersion.Length -ne 11) { throw "-SpoofVersion must be exactly 11 characters, e.g. 4.48.3.5946" }
+  $vi = $latin.IndexOf("4.45.0.4318", [System.StringComparison]::Ordinal)
+  if ($vi -lt 0) { $vi = 0x3D34440 }
+  [Array]::Copy($ASCII.GetBytes($SpoofVersion), 0, $script:bytes, $vi, 11)
+  Say ("[i] spoof  : version -> " + $SpoofVersion)
+}
+
 $spotA = Find-SpotA $latin $secs
 $spotB = if ($NoIdlePatch) { $null } else { Find-SpotB $latin $secs }
 
@@ -233,7 +243,7 @@ if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $target -Destin
 
 # ------------------------------------------------------------- apply patches
 $changed = 0
-if ($script:bytes[$spotA.Off] -ne 0xEB) { $script:bytes[$spotA.Off] = 0xEB; $changed++ }
+if ($spotA -and $script:bytes[$spotA.Off] -ne 0xEB) { $script:bytes[$spotA.Off] = 0xEB; $changed++ }
 if ($spotB -and $script:bytes[$spotB.Off] -ne 0xEB) { $script:bytes[$spotB.Off] = 0xEB; $changed++ }
 if ($changed -gt 0) {
   [System.IO.File]::WriteAllBytes($target, $script:bytes)
