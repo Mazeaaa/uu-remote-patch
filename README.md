@@ -1,4 +1,4 @@
-﻿# uu-remote-patch
+# uu-remote-patch
 
 去掉网易 UU 远程（GameViewer）的**强制更新弹窗**，并阻断**闲时静默升级**。仓库内是补丁脚本与分析文档，安装包在 [Releases](https://github.com/Mazeaaa/uu-remote-patch/releases/latest) 里。
 
@@ -38,7 +38,8 @@ Release 只提供三个文件（[v1.1.0](https://github.com/Mazeaaa/uu-remote-pa
 | 平台 | 文件 | 说明 |
 |---|---|---|
 | Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包（未修改） |
-| Windows 补丁 | [`patch-uu-remote.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote.ps1) | 补丁脚本，装完客户端后运行 |
+| Windows 补丁 | [`patch-uu-remote-v2.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote-v2.ps1) | **推荐**：去强制更新 + 停自动升级 + 版本伪装，一次覆盖 4 个组件 |
+| Windows 补丁（旧） | [`patch-uu-remote.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote.ps1) | v1：只覆盖客户端，版本伪装会 `exit(-1)`，仅建议用 A/B 两层 |
 | Android | [`UURemote_Android_4.49.0_spoof.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.49.0_spoof.apk) | 4.44 本体 + 4.49 版本号，已去强制更新弹窗 |
 
 校验值：
@@ -63,9 +64,19 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -SpoofVersion 4.4
 
 - 版本号必须是 **11 个字符**（`x.y.z.build`），且必须是官方真实发布过的版本（如 `4.49.0.6162`）。
   用编造的版本（`4.49.0.0000`、`4.49.9.9999`）会让客户端启动 1~2 秒后自行退出。
-- 只改 `.rdata` 里的版本常量；文件属性里的“文件版本”仍是安装包的版本。
-- 伪装后 A/B 补丁仍可正常应用，实测 `4.49.0.6162 + A + B` 启动正常。
-- `-Revert` 会恢复成纯原版（版本号一并还原）。
+### 为什么 v1 的伪装会崩（重要）
+
+v1 只替换客户端的 **1 处** ASCII 常量，客户端会在启动约 1 秒后 `exit(-1)`：没有窗口、没有崩溃 dump、事件日志也查不到 Application Error，很容易误判成“脚本写坏了”。真实原因三条：
+
+1. 版本串在**每个 exe 里有 3 份**：1 份 ASCII 常量 + 2 份 UTF-16 资源字段（`FileVersion` / `ProductVersion`）。只改 ASCII 会让文件属性与运行时自报版本互相矛盾。
+2. 客户端会和本地 `GameViewerServer.exe` / `GameViewerHealthd.exe` / `GameViewerLauncher.exe` 协商版本，**四个二进制必须一起改**，只改客户端同样 `exit(-1)`。
+3. 必须用根目录的 `GameViewer.exe` 引导器启动；直接运行 `bin\GameViewer.exe` 无论是否打补丁都会 `exit(-1)`。
+
+v2 脚本（`patch-uu-remote-v2.ps1`）就是按这三条重写的：四个二进制的 ASCII + UTF-16 版本串全部等长替换，再叠加 A/B 两处跳转。实测 `4.49.0.6162` 下启动正常、无更新页、设备列表可正常加载。
+
+- 版本号必须是 **11 个字符**（`x.y.z.build`），且必须是官方真实发布过、且不低于服务端要求的最低版本。
+- 文件属性里的“文件版本”也会同步变成伪装版本（与运行时一致，不再是矛盾的）。
+- `-Revert` 会从 `*.bak-orig` 恢复成纯原版（版本号一并还原）。
 
 ## 使用
 
@@ -109,12 +120,13 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -Revert
 
 | 文件 | 位置 | 作用 |
 |---|---|---|
-| `patch-uu-remote.ps1` | 仓库根目录 + Release | **核心补丁脚本**：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录，支持 `-SpoofVersion` / `-Revert` / `-DryRun` |
+| `patch-uu-remote-v2.ps1` | 仓库根目录 + Release | **推荐脚本**：四组件版本串（ASCII + UTF-16）全量替换 + A/B 两处跳转，支持 `-Version` / `-DryRun` / `-Revert`，幂等 |
+| `patch-uu-remote.ps1` | 仓库根目录 + Release | **旧脚本**（v1）：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录；版本伪装只改 1 处会 `exit(-1)`，建议只用 A/B 两层 |
 | `watch-version.ps1` | 仅仓库根目录 | **可选守护脚本**：比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚 |
 | `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则 |
 | `UURemote_Android_4.44.0_noforce.apk` | 仓库根目录 | 安卓 4.44.0，**仅去强制更新弹窗**（版本号仍为 4.44，历史版本，不随 Release 分发） |
 | `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release | 官方 Windows 4.45.0.4318 安装包（未修改） |
 | `UURemote_Android_4.49.0_spoof.apk` | Release | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
 
-> Release 资产只有三个：Windows 安装包、补丁脚本、Android 伪装版。其余文件都在仓库根目录直接可见。
+> Release 资产共四个：Windows 安装包、补丁脚本（v2 与 v1）、Android 伪装版。其余文件都在仓库根目录直接可见。
 
