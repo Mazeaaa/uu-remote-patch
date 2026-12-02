@@ -1,6 +1,6 @@
 ﻿# uu-remote-patch
 
-去掉网易 UU 远程（GameViewer）的**强制更新弹窗**，并阻断**闲时静默升级**。仅修改本地客户端二进制，不包含任何官方文件。
+去掉网易 UU 远程（GameViewer）的**强制更新弹窗**，并阻断**闲时静默升级**。仓库内是补丁脚本与分析文档，安装包在 [Releases](https://github.com/Mazeaaa/uu-remote-patch/releases/latest) 里。
 
 > 面向 4.45.0.4318 构建验证；脚本用字节特征 + 启发式定位，换构建通常也能找到。
 
@@ -30,6 +30,24 @@ Param: /S /mode=5 /targetversion=4.48.4.6020 /currentversion=4.48.1.5606 ...
 | D | `Download` 目录 | 拒绝 `Everyone` 写入 | 升级包无法落地 |
 
 A/B 的具体含义、定位方法与证据见 [ANALYSIS.md](ANALYSIS.md)。
+
+## 下载
+
+预构建包在 [Releases](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)：
+
+| 平台 | 文件 | 说明 |
+|---|---|---|
+| Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包，装完再运行本仓库脚本 |
+| Android | [`UURemote_Android_4.44.0_noforce.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.44.0_noforce.apk) | 4.44.0，已去除强制更新弹窗 |
+
+校验值：
+
+```
+49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
+8A64B176CE1AC7D1F74B022B145286A7EBE6EEC1AD5EC9833CF1C531755E4801  UURemote_Android_4.44.0_noforce.apk
+```
+
+Android 版与官方签名不同，安装前需先卸载官方版本。
 
 ## 使用
 
