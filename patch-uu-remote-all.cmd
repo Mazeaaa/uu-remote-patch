@@ -6,6 +6,8 @@ set "UU_ARG=%~1"
 
 rem cmd layer is pure ASCII on purpose: every Chinese string comes from
 rem PowerShell, so a console code page of 936 or 65001 cannot garble it.
+chcp 936 >nul
+
 fltmc >nul 2>&1
 if errorlevel 1 (
   echo [i] Requesting administrator rights - click Yes on the UAC prompt...
@@ -77,6 +79,15 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# 让中文输出与当前控制台代码页一致，避免终端显示乱码（复制出来正常、屏幕上却乱）
+try {
+  $rawCp = (chcp) 2>$null
+  if ($rawCp -match "(\d{3,5})") {
+    $script:ConsoleCp = [int]$Matches[1]
+    [Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding($script:ConsoleCp)
+  }
+} catch {}
 
 $script:Enc1252   = [System.Text.Encoding]::GetEncoding(28591)
 $script:ProcNms = @("GameViewer", "GameViewerServer", "GameViewerHealthd", "GameViewerLauncher")

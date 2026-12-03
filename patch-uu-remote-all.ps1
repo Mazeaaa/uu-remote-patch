@@ -52,6 +52,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# 让中文输出与当前控制台代码页一致，避免终端显示乱码（复制出来正常、屏幕上却乱）
+try {
+  $rawCp = (chcp) 2>$null
+  if ($rawCp -match "(\d{3,5})") {
+    $script:ConsoleCp = [int]$Matches[1]
+    [Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding($script:ConsoleCp)
+  }
+} catch {}
+
 $script:Enc1252   = [System.Text.Encoding]::GetEncoding(28591)
 $script:ProcNms = @("GameViewer", "GameViewerServer", "GameViewerHealthd", "GameViewerLauncher")
 $script:Targets = @("bin\GameViewer.exe", "bin\GameViewerServer.exe", "bin\GameViewerHealthd.exe", "bin\GameViewerLauncher.exe")
