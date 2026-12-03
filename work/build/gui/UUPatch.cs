@@ -1215,6 +1215,97 @@ namespace UUPatch
             return "";
         }
 
+        // 在 dir 里找官方安装包：优先基线 4.46.0.4716（带不带 "2." 这类序号都行），
+        // 否则取版本号最大的 *UURemote_Setup_*.exe —— 序号是给自己排序用的，会变。
+        public static string FindSetup(string dir)
+        {
+            if (string.IsNullOrEmpty(dir))
+            {
+                return null;
+            }
+            string[] exact = new string[]
+            {
+                "2.UURemote_Setup_4.46.0.4716.exe",
+                "UURemote_Setup_4.46.0.4716.exe"
+            };
+            for (int i = 0; i < exact.Length; i++)
+            {
+                string p = Path.Combine(dir, exact[i]);
+                if (File.Exists(p))
+                {
+                    return p;
+                }
+            }
+
+            string best = null;
+            Version bestVer = null;
+            DateTime bestTime = DateTime.MinValue;
+            try
+            {
+                string[] files = Directory.GetFiles(dir, "*UURemote_Setup_*.exe");
+                for (int i = 0; i < files.Length; i++)
+                {
+                    Version v = SetupVersionOf(files[i]);
+                    if (v != null)
+                    {
+                        if (bestVer == null || v > bestVer)
+                        {
+                            best = files[i];
+                            bestVer = v;
+                        }
+                    }
+                    else if (bestVer == null)
+                    {
+                        DateTime t = File.GetLastWriteTime(files[i]);
+                        if (t > bestTime)
+                        {
+                            best = files[i];
+                            bestTime = t;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return best;
+        }
+
+        static Version SetupVersionOf(string path)
+        {
+            string name = Path.GetFileName(path);
+            int i = 0;
+            while (i < name.Length)
+            {
+                if (!char.IsDigit(name[i]))
+                {
+                    i++;
+                    continue;
+                }
+                int j = i;
+                int dots = 0;
+                while (j < name.Length && (char.IsDigit(name[j]) || name[j] == '.'))
+                {
+                    if (name[j] == '.')
+                    {
+                        dots++;
+                    }
+                    j++;
+                }
+                if (dots == 3)
+                {
+                    string cand = name.Substring(i, j - i).TrimEnd('.');
+                    Version v;
+                    if (Version.TryParse(cand, out v))
+                    {
+                        return v;
+                    }
+                }
+                i = j;
+            }
+            return null;
+        }
+
         public static string ResolveRoot(string given)
         {
             if (!string.IsNullOrEmpty(given))
@@ -2226,6 +2317,14 @@ namespace UUPatch
                     File.WriteAllText(args[1] + ".err.txt", ex.ToString(), Encoding.UTF8);
                     Environment.Exit(3);
                 }
+            }
+
+            // 安装包查找自检：UURemotePatch.exe --find-setup <目录> out.txt
+            if (args.Length >= 3 && args[0] == "--find-setup")
+            {
+                string hit = Engine.FindSetup(args[1]);
+                File.WriteAllText(args[2], (hit == null ? "(not found)" : hit) + "\r\n", Encoding.UTF8);
+                return;
             }
 
             // 扫描自检：UURemotePatch.exe --scan out.txt [--walk]

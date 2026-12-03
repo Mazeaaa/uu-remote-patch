@@ -1458,31 +1458,11 @@ namespace UUPatch
         void RunSetup()
         {
             string dir = Application.StartupPath;
-            string pick = null;
-            string pref = Path.Combine(dir, "UURemote_Setup_4.48.2.5754.exe");
-            if (File.Exists(pref))
-            {
-                pick = pref;
-            }
-            else
-            {
-                try
-                {
-                    string[] files = Directory.GetFiles(dir, "UURemote_Setup_*.exe");
-                    if (files.Length > 0)
-                    {
-                        Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-                        pick = files[files.Length - 1];
-                    }
-                }
-                catch
-                {
-                }
-            }
+            string pick = Engine.FindSetup(dir);
 
             if (pick == null)
             {
-                AppendLog("当前目录没有找到 UURemote_Setup_*.exe：" + dir, LogKind.Err);
+                AppendLog("当前目录没有找到安装包（*UURemote_Setup_*.exe，例如 2.UURemote_Setup_4.46.0.4716.exe）：" + dir, LogKind.Err);
                 try
                 {
                     Process.Start("explorer.exe", "\"" + dir + "\"");

@@ -8,11 +8,10 @@ out = os.path.join(root, "0.UURemote完整补丁.zip")
 
 files = [
     "1.UURemote_Android_4.49.0_spoof.apk",
-    "2.UURemote_Setup_4.48.2.5754.exe",
+    "2.UURemote_Setup_4.46.0.4716.exe",
     "3.UURemotePatch.exe",
     "4.点击执行.cmd",
     "5.patch-uu-remote-all.ps1",
-    "v1.3.0_release_notes.txt",
     "酷安：i吃猫の鱼.txt",
 ]
 
