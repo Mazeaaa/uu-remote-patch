@@ -443,7 +443,7 @@ function Build-RelaunchArguments([string]$ScriptPath, $Bound) {
   return ($list -join ' ')
 }
 
-if (-not $Elevated -and -not $NoElevate) {
+if (-not $Elevated -and -not $NoElevate -and -not $env:UU_SELF) {
   $isAdmin = Test-Administrator
   if (-not $isAdmin) {
     if ($DryRun) {
