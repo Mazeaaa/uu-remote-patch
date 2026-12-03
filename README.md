@@ -45,7 +45,7 @@ Release 提供三个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
-38943285F9F721F7EC3A25A897D882E1D0C059B94C9FDCECA7729BAA2E884D1A  patch-uu-remote-all.cmd
+1F487C04D04417D0B49DA42F8F5C74D627CFF0C9E7958B7078E0766A80F94F7C  patch-uu-remote-all.cmd
 04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
 
@@ -134,7 +134,9 @@ D:\Program Files\Netease\GameViewer\GameViewer.exe
 
 脚本会自己关客户端，不需要先手动退出。
 
-> **不会乱码**：`.cmd` 文件本身是 GBK，但 cmd 层只输出英文提示；所有中文都由内嵌的 PowerShell 打印，并跟随当前控制台代码页 —— 无论终端是 936（GBK）还是 65001（UTF-8）都正常显示。
+> **不会乱码**：`.cmd` 先 `chcp 936` 统一窗口代码页，cmd 层只输出英文；所有中文由内嵌 PowerShell 打印，输出编码会读取 `chcp` 的实际值来对齐，936 / 65001 两种终端都实测过。
+>
+> 如果仍然看到乱码但**复制出来是正常中文**，那是终端字体不支持中文 —— 右键窗口标题栏 → 属性 → 字体，换成「新宋体」或「微软雅黑」。
 
 ## 常用参数（可选）
 
