@@ -52,13 +52,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# 让中文输出与当前控制台代码页一致，避免终端显示乱码（复制出来正常、屏幕上却乱）
+# 全链路统一 UTF-8：控制台代码页和 PowerShell 输出编码一起改。
+# 只改一边会出现「复制出来正常、屏幕上乱码」——那是 UTF-8 字节被按 GBK 渲染。
 try {
-  $rawCp = (chcp) 2>$null
-  if ($rawCp -match "(\d{3,5})") {
-    $script:ConsoleCp = [int]$Matches[1]
-    [Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding($script:ConsoleCp)
-  }
+  $null = (chcp 65001) 2>$null
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  $OutputEncoding = [System.Text.Encoding]::UTF8
 } catch {}
 
 $script:Enc1252   = [System.Text.Encoding]::GetEncoding(28591)
