@@ -4,3 +4,4 @@
 *.off
 *.png
 *.log
+!docs/*.png
