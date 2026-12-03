@@ -45,7 +45,7 @@ Release 提供三个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
-ADFA64FB4EEF77B5C662D08EF528F6D9AC8C1690E76678B830356FF4CEA75A1E  patch-uu-remote-all.cmd
+38943285F9F721F7EC3A25A897D882E1D0C059B94C9FDCECA7729BAA2E884D1A  patch-uu-remote-all.cmd
 04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
 
@@ -133,6 +133,8 @@ D:\Program Files\Netease\GameViewer\GameViewer.exe
 > 不要直接跑 `bin\GameViewer.exe`，那样不管打没打补丁都会 `exit(-1)`。
 
 脚本会自己关客户端，不需要先手动退出。
+
+> **不会乱码**：`.cmd` 文件本身是 GBK，但 cmd 层只输出英文提示；所有中文都由内嵌的 PowerShell 打印，并跟随当前控制台代码页 —— 无论终端是 936（GBK）还是 65001（UTF-8）都正常显示。
 
 ## 常用参数（可选）
 
