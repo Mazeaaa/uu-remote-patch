@@ -8,13 +8,13 @@
 
 ## 下载
 
-最新版：[v1.3.0](https://github.com/Mazeaaa/uu-remote-patch/releases/tag/v1.3.0)（安装包基线 4.48.2.5754，伪装目标 4.49.0.6162）
+最新版：[v1.3.0](https://github.com/Mazeaaa/uu-remote-patch/releases/tag/v1.3.0)（安装包基线 4.46.0.4716，伪装目标 4.49.0.6162）
 
 | 文件 | 说明 |
 |---|---|
 | `0.UURemote_full_patch.zip` | 完整包，含下面 1~5 号 |
 | `1.UURemote_Android_4.49.0_spoof.apk` | 安卓端补丁，已去强制更新 |
-| `2.UURemote_Setup_4.48.2.5754.exe` | 网易官方安装包，未做修改 |
+| `2.UURemote_Setup_4.46.0.4716.exe` | 网易官方安装包，未做修改 |
 | `3.UURemotePatch.exe` | 图形界面补丁，**推荐** |
 | `4.Run_patch.cmd` | 命令行启动器，双击出菜单 |
 | `5.patch-uu-remote-all.ps1` | 命令行逻辑，与 4 号放同一目录 |
