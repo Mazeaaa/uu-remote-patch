@@ -33,21 +33,23 @@ A/B 的具体含义、定位方法与证据见 [ANALYSIS.md](ANALYSIS.md)。
 
 ## 下载
 
-Release 只提供三个文件（[v1.1.0](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)）：
+Release 只提供三个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)）：
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
 | Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包（未修改） |
-| Windows 补丁 | [`patch-uu-remote-v2.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote-v2.ps1) | **推荐**：去强制更新 + 停自动升级 + 版本伪装，一次覆盖 4 个组件 |
-| Windows 补丁（旧） | [`patch-uu-remote.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote.ps1) | v1：只覆盖客户端，版本伪装会 `exit(-1)`，仅建议用 A/B 两层 |
+| Windows 补丁 | [`patch-uu-remote-all.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote-all.ps1) | **推荐**：版本伪装 + 去强制更新 + 停静默升级 + 物理兜底，一条命令全做 |
 | Android | [`UURemote_Android_4.49.0_spoof.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.49.0_spoof.apk) | 4.44 本体 + 4.49 版本号，已去强制更新弹窗 |
 
-校验值：
+校验值（SHA-256）：
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
+DC78A9BC1C28E22465946C0CDA6027CF46581304F071270518C7BE8EB65E2B51  patch-uu-remote-all.ps1
 04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
+
+> `patch-uu-remote-v2.ps1` 与 `patch-uu-remote.ps1` 仍保留在仓库根目录，能力已被 `patch-uu-remote-all.ps1` 覆盖，不再随 Release 分发。
 
 Android 版与官方签名不同，安装前需先卸载官方版本。
 
@@ -77,6 +79,35 @@ v2 脚本（`patch-uu-remote-v2.ps1`）就是按这三条重写的：四个二�
 - 版本号必须是 **11 个字符**（`x.y.z.build`），且必须是官方真实发布过、且不低于服务端要求的最低版本。
 - 文件属性里的“文件版本”也会同步变成伪装版本（与运行时一致，不再是矛盾的）。
 - `-Revert` 会从 `*.bak-orig` 恢复成纯原版（版本号一并还原）。
+
+## 一体化脚本（推荐）
+
+[`patch-uu-remote-all.ps1`](patch-uu-remote-all.ps1) 把 v1 的 A/B/C/D 四层与 v2 的四组件版本伪装合并到一个脚本，并修掉了两处历史问题：
+
+- **进程占用不再抛异常**：默认自动结束客户端进程（含托盘），结束不掉给明确指引；文件被独占时只提示、不崩溃。
+- **C 层真的会禁用升级器**：`Upgrade.exe` 与 `.off` 同时存在时，v1 会误报 `already disabled`，新脚本比对哈希后删除 `.exe`。
+
+版本串不再写死：脚本按「ASCII 1 处 + UTF-16 2 处」的特征自动探测当前版本，四个组件读数不一致会明确告警。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1
+powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -Version 4.49.0.6162
+powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -NoSpoof      # 只做去更新 + 物理兜底
+powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -Revert
+```
+
+| 参数 | 说明 |
+|---|---|
+| `-Version <x.y.z.build>` | 目标伪装版本，必须 11 字符，默认 `4.49.0.6162` |
+| `-InstallDir <path>` | 显式指定安装根目录 |
+| `-NoSpoof` | 跳过版本伪装，只做 A/B/C/D |
+| `-NoPhysical` | 不动 `Upgrade.exe` / `Download` 权限 |
+| `-NoKill` | 不自动结束进程（只诊断，不会崩溃） |
+| `-Revert` | 全部还原（四个 exe + `Upgrade.exe` + `Download` 权限） |
+| `-DryRun` | 只报告，不写任何字节 |
+| `-Launch` | 完成后启动客户端（根目录引导器） |
+| `-Quiet` | 精简输出 |
 
 ## 使用
 
@@ -120,7 +151,8 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -Revert
 
 | 文件 | 位置 | 作用 |
 |---|---|---|
-| `patch-uu-remote-v2.ps1` | 仓库根目录 + Release | **推荐脚本**：四组件版本串（ASCII + UTF-16）全量替换 + A/B 两处跳转，支持 `-Version` / `-DryRun` / `-Revert`，幂等 |
+| `patch-uu-remote-all.ps1` | 仓库根目录 + Release | **推荐脚本**：一体化补丁 —— 四组件版本伪装 + A/B 两处跳转 + C/D 物理兜底，自动结束占用进程、写入重试、幂等，含 `-DryRun` / `-Revert` / `-NoSpoof` / `-NoPhysical` |
+| `patch-uu-remote-v2.ps1` | 仓库根目录 | **旧脚本**（仅版本伪装）：四组件版本串（ASCII + UTF-16）全量替换 + A/B 两处跳转，支持 `-Version` / `-DryRun` / `-Revert`，幂等 |
 | `patch-uu-remote.ps1` | 仓库根目录 + Release | **旧脚本**（v1）：A 去强制更新弹窗、B 停闲时静默升级、C 禁用 `Upgrade.exe`、D 锁定 `Download` 目录；版本伪装只改 1 处会 `exit(-1)`，建议只用 A/B 两层 |
 | `watch-version.ps1` | 仅仓库根目录 | **可选守护脚本**：比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚 |
 | `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则 |
@@ -128,5 +160,5 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote.ps1 -Revert
 | `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release | 官方 Windows 4.45.0.4318 安装包（未修改） |
 | `UURemote_Android_4.49.0_spoof.apk` | Release | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
 
-> Release 资产共四个：Windows 安装包、补丁脚本（v2 与 v1）、Android 伪装版。其余文件都在仓库根目录直接可见。
+> Release 资产共三个：Windows 安装包、一体化补丁脚本、Android 伪装版。其余文件都在仓库根目录直接可见。
 
