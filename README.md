@@ -28,24 +28,22 @@ Param: /S /mode=5 /targetversion=4.48.4.6020 /currentversion=4.48.1.5606 ...
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| [`0.UURemote_full_patch.zip`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/0.UURemote_full_patch.zip) | 123 MB | **完整包**，含下面 1~5 号与两份说明，一次下完 |
+| [`0.UURemote_full_patch.zip`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/0.UURemote_full_patch.zip) | 123 MB | **完整包**，含下面 1~5 号与酷安说明，一次下完 |
 | [`1.UURemote_Android_4.49.0_spoof.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/1.UURemote_Android_4.49.0_spoof.apk) | 27.6 MB | 安卓端补丁包，已去强制更新，版本号 4.49.0 |
 | [`2.UURemote_Setup_4.48.2.5754.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/2.UURemote_Setup_4.48.2.5754.exe) | 98.4 MB | 网易官方安装包，**未做任何修改** |
 | [`3.UURemotePatch.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/3.UURemotePatch.exe) | 124 KB | **图形界面补丁**，双击即用，推荐 |
 | [`4.Run_patch.cmd`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/4.Run_patch.cmd) | 1.3 KB | 命令行启动器，双击出菜单 |
 | [`5.patch-uu-remote-all.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/5.patch-uu-remote-all.ps1) | 54 KB | 命令行逻辑本体，必须与 4 号放同一目录 |
-| [`v1.3.0_release_notes.txt`](https://github.com/Mazeaaa/uu-remote-patch/releases/download/v1.3.0/v1.3.0_release_notes.txt) | 5.7 KB | 完整说明（离线可读） |
 
 校验值（SHA-256）：
 
 ```
-9DFE450685885042806AE3AD0DA04EC766CCDAC0D7FB70833DB3F4A24A4FB339  0.UURemote_full_patch.zip
+14FB188783CAED64F8479FCF144524564B615DA34BA4296CDC19D75EF16F270A  0.UURemote_full_patch.zip
 BF583D184671A2F93EDE0321DFE334AB35590A3E02B1B70F432862B72E177D81  1.UURemote_Android_4.49.0_spoof.apk
 951A8D695C7D1B90FBFE151E9E4F78C8088BED1DF77401B2A1C308788BFE4EA1  2.UURemote_Setup_4.48.2.5754.exe
 B643B3F74518BBE86533CC225EA814CECCF728B8609DE60F2F6965B4F26E8EC1  3.UURemotePatch.exe
 6D452D88AEE503D34D6224BD365B7707AA912D07E6EFFFB1058E58219DD19F8B  4.Run_patch.cmd
 729853A86037029AE9B3740CE3830D2DD5B615F3EC68B36DF8B2424885D9A431  5.patch-uu-remote-all.ps1
-974FB6781CA8AC625115A9C6FCE50A76D9CD2B85C1913F5793B8F90090306781  v1.3.0_release_notes.txt
 ```
 
 > **关于文件名前面的数字**：只是为了在文件夹里按顺序排好，改名不影响使用。`4.*` 会在同目录自动找 `*patch-uu-remote-all.ps1`，编号变了也照样能跑。
@@ -66,80 +64,55 @@ Android 版与官方签名不同，安装前需先卸载官方版本。
 
 A/B 先匹配精确字节特征（4.48.2 上是偏移 `0x21470D` / `0x81DCD8`），失败再回退到「`UpdateForce` / `idle_upgrade_check` 字符串的 RIP 相对引用回溯」启发式，换构建也能定位。两处跳转的反汇编、定位签名与证据见 [ANALYSIS.md](ANALYSIS.md)。
 
-## 三种用法
+## 使用方法
 
-### 1. `UURemotePatch.exe`（推荐）
+### 方式一：图形界面（推荐）
 
-双击即可，会请求管理员权限。**无边框沉浸式界面**，浅色扁平风格，默认 1040×800、可自由拉伸（最小 940×720）：
+1. 双击 `3.UURemotePatch.exe`，UAC 选「是」。
+2. 安装目录通常会自动填好；没填上就点 `自动扫描`，扫到多个会让你选一个。
+3. 点 `打补丁`；要还原点 `去除补丁`。
+4. 打完从**安装根目录**启动 `GameViewer.exe`，不要点 `bin` 下的那个。
 
-- 左上：两个矩形链接框 —— `GitHub：Mazeaaa / uu-remote-patch`、`网易 UU 远程：uuyc.163.com/download`，可点击跳转
-- 右上：最小化 / 最大化（还原）/ 关闭（自绘；窗口四边可拉伸、标题栏可拖动、双击标题栏最大化、贴边分屏，最大化时自动避开任务栏）
-- 标题左侧是 UU 远程官方图标（构建时从已安装客户端里提取并写进 exe，任务栏 / 资源管理器同样显示）
-- 两张**大卡片**：`打补丁` / `去除补丁`
-- 卡片正下方一行 **4 个等宽矩形块**：`自动扫描` / `运行安装包` / `一键卸载` / `启动客户端`
-- 状态条：4 个圆角矩形状态块（强制更新 / 静默升级 / 升级器 / 目录权限）+ 右侧同样式的「伪装版本」输入框，统一 30 高、圆角 8、白底细描边，聚焦时描边变蓝
-- 底部是执行日志（按级别着色，卡片底边有细进度条），窗口拉高时多出来的高度全部给日志区
+界面上另外三个方块：`运行安装包`（优先跑同目录的 `UURemote_Setup_4.48.2.5754.exe`，没有则取最新的 `UURemote_Setup_*.exe`）、`一键卸载`（读注册表 `UninstallString` 调官方卸载程序）、`启动客户端`。
 
-**安装目录是自动找的**，不用你翻文件夹：启动时先静默找一遍，没找到就在后台再深扫一次；点 `自动扫描` 会按下面的顺序逐级找，找到多个会让你选一个：
+`伪装版本` 默认 `4.49.0.6162`，必须 11 个字符四段。
 
-1. 正在运行的 `GameViewer*.exe` 进程路径（最快最准）
+自动扫描按顺序往下找，命中即停；全都没找到才弹文件夹选择框：
+
+1. 正在运行的 `GameViewer*.exe` 进程路径
 2. 服务注册项 `HKLM\SYSTEM\CurrentControlSet\Services\*` 的 `ImagePath`
-3. 卸载注册表 `Uninstall` 下的 `DisplayIcon` / `InstallLocation`（HKLM / HKCU / WOW6432Node 都看）
-4. 环境变量拼出来的常见位置（Program Files、ProgramData、LocalAppData、AppData、用户目录）
-5. 各磁盘按目录名剪枝遍历（`Netease` / `GameViewer` / `UU` / `网易` 之类的名字才往里走，最多 3 层）
+3. 卸载注册表 `Uninstall` 下的 `DisplayIcon` / `InstallLocation`（HKLM / HKCU / WOW6432Node）
+4. 常见安装路径（Program Files、ProgramData、LocalAppData、AppData、用户目录）
+5. 各磁盘按目录名剪枝遍历（`Netease` / `GameViewer` / `UU` / `网易`，最多 3 层）
 
-全都找不到才会弹文件夹选择框让你手工指定；扫描结果会列在日志里。
-
-「伪装版本」默认 `4.49.0.6162`，必须 11 个字符四段。`运行安装包` 会优先执行当前目录下的 `UURemote_Setup_4.48.2.5754.exe`，没有则取最新的 `UURemote_Setup_*.exe`。`一键卸载` 读取注册表 `UninstallString` 调用官方卸载程序（`Uninstall.exe`），经典 NSIS 的 `uninst.exe` 额外加 `/S` 静默。
-
-命令行参数（可选）：
+命令行（可选）：
 
 ```bat
 UURemotePatch.exe "D:\Program Files\Netease\GameViewer"   :: 直接指定安装目录
 UURemotePatch.exe --selftest "<目录>" [--revert] [--dry]  :: 自检，结果写同目录 selftest.log
-UURemotePatch.exe --shot out.png ["<目录>"] [--busy] [--size 1280x900]
 ```
 
-### 2. 命令行版（双文件，不需要 .NET）
+### 方式二：命令行（不需要 .NET）
 
-`4.Run_patch.cmd`（压缩包里叫 `4.点击执行.cmd`）与 `5.patch-uu-remote-all.ps1` **必须放在同一目录**；`.cmd` 会自己按名字找同目录下的 `*patch-uu-remote-all.ps1`，所以编号、改名都不影响。
+`4.Run_patch.cmd` 与 `5.patch-uu-remote-all.ps1` **放在同一目录**，双击 `4.Run_patch.cmd` 出菜单：
 
-**直接双击就是交互菜单**（不带任何参数时进入）：
-
-```
-  ==============================================================
-         UU 远程   一 体 化 补 丁
-         v3  ·  版本伪装 + 拦截强制更新 / 静默升级
-  ==============================================================
-
-       [1]   打开 UU 远程官网（下载最新版）
-       [2]   打补丁
-       [3]   去除补丁
-       [4]   打开 GitHub 仓库
-       [0]   退出
+```text
+[1] 官网    [2] 打补丁    [3] 去除补丁    [4] GitHub 仓库    [0] 退出
 ```
 
-选 2 / 3 跑完会自动回到菜单，可以接着做下一步（回车返回菜单，输入 `q` 退出）。
+选 2 / 3 跑完自动回菜单，回车继续选，输入 `q` 退出。
 
-带参数时**不进菜单**，直接按参数执行，适合做快捷方式或批处理：
+带参数时不进菜单，适合做快捷方式或批处理：
 
 ```bat
-4.Run_patch.cmd patch       :: 直接打补丁（不进菜单）
-4.Run_patch.cmd dry         :: 只报告，不写任何字节
-4.Run_patch.cmd revert      :: 全部还原
+4.Run_patch.cmd patch    :: 打补丁
+4.Run_patch.cmd dry      :: 只预检，不写任何字节
+4.Run_patch.cmd revert   :: 全部还原
 ```
 
-完整参数：`-Version -InstallDir -NoSpoof -NoPhysical -NoKill -Revert -Menu -DryRun -Launch -Quiet -NoElevate -Force -Detail -NoUi`
+常用参数：`-Version -InstallDir -NoSpoof -NoPhysical -NoKill -Launch -Detail -Force -Quiet -NoUi -NoElevate -Menu`
 
-> 加 `-Menu` 可以强制进菜单；`-NoUi` 会关掉彩色进度条之类的高级显示，适合管道重定向。
-
-### 3. 单文件 `patch-uu-remote-all.onefile.cmd`（可选）
-
-Base64 载荷内嵌，只有一个文件，但**会被杀软按 `HEUR:PS.NetLoader` 报毒**（Base64 + 动态脚本执行的典型特征），仅在确认要加白名单时使用：
-
-```powershell
-work\build\build.ps1 -OneFile
-```
+> `.cmd` 会在同目录自动找 `*patch-uu-remote-all.ps1`，所以编号、改名都不影响；`-Menu` 强制进菜单，`-NoUi` 关掉彩色进度条（适合重定向）。
 
 ## 版本伪装：为什么四个组件必须一起改
 
@@ -225,6 +198,8 @@ powershell -ExecutionPolicy Bypass -File work\build\build.ps1
 
 - **`.ps1` 必须存成 UTF-8 with BOM**。没有 BOM 时中文注释在 PowerShell 5.1 下会吞掉换行，`Add-Type` 之类整段代码被当成注释，报错信息还很难看出真正原因。
 - **打压缩包不要用 `Compress-Archive` / `tar -a`**：它们把中文条目名按 GBK 写入且不置 UTF-8 标志，解压后文件名乱码。用 `work\build\build_zip.py`（Python `zipfile`，显式设 `flag_bits 0x800`）。
+
+想要单文件版（Base64 载荷内嵌，只有一个 `.cmd`）：`work\build\build.ps1 -OneFile`。它会被杀软按 `HEUR:PS.NetLoader` 报毒，只在确认要加白名单时用。
 
 ## 注意
 
