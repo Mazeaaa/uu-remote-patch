@@ -4,18 +4,20 @@ title UU Remote Patch
 set "UU_SELF=%~f0"
 set "UU_ARG=%~1"
 
+rem cmd layer is pure ASCII on purpose: every Chinese string comes from
+rem PowerShell, so a console code page of 936 or 65001 cannot garble it.
 fltmc >nul 2>&1
 if errorlevel 1 (
-  echo [i] 需要管理员权限，正在请求提权，请在 UAC 窗口点「是」...
+  echo [i] Requesting administrator rights - click Yes on the UAC prompt...
   powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
   exit /b
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$l = Get-Content -LiteralPath '%~f0' -Encoding Default; $i = [array]::IndexOf($l, '#PS_BEGIN'); if ($i -lt 0) { Write-Host '[x] payload missing'; exit 1 }; $c = ($l[($i+1)..($l.Count-1)] -join ([string][char]10)); $p = @{}; if ($env:UU_ARG -eq 'revert') { $p.Revert = $true } elseif ($env:UU_ARG -eq 'dry') { $p.DryRun = $true }; & ([scriptblock]::Create($c)) @p"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$e = [Text.Encoding]::GetEncoding(936); $t = [IO.File]::ReadAllText('%~f0', $e); $i = $t.LastIndexOf('#PS_BEGIN'); if ($i -lt 0) { Write-Host '[x] payload missing'; exit 1 }; $c = $t.Substring($i + 9).TrimStart([char]13, [char]10); $p = @{}; if ($env:UU_ARG -eq 'revert') { $p.Revert = $true } elseif ($env:UU_ARG -eq 'dry') { $p.DryRun = $true }; & ([scriptblock]::Create($c)) @p"
 set "RC=%errorlevel%"
 if not "%RC%"=="0" (
   echo.
-  echo [!] 退出码 %RC%，窗口保留供查看。按任意键关闭。
+  echo [!] Exit code %RC% - window kept open for review. Press any key to close.
   pause >nul
 )
 endlocal
