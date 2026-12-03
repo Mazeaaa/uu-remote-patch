@@ -15,6 +15,9 @@
 
   进程占用：默认自动结束客户端进程（含托盘），结束不掉会给出明确指引而不是抛异常。
 
+  权限：非管理员启动时会自动请求 UAC 提权重启（写 Program Files / 改 ACL 需要）。
+        加 -NoElevate 可跳过提权（例如自己开管理员 PowerShell 跑）。
+
   用法：
     powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -DryRun
     powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1
@@ -42,7 +45,9 @@ param(
   [switch]$NoPhysical,
   [switch]$NoKill,
   [switch]$Launch,
-  [switch]$Quiet
+  [switch]$Quiet,
+  [switch]$NoElevate,
+  [switch]$Elevated
 )
 
 $ErrorActionPreference = "Stop"
@@ -407,6 +412,58 @@ function Unlock-DownloadDir([string]$Dir) {
     Set-Acl -LiteralPath $Dir -AclObject $acl
     Ok "D 层：Download 写入限制已移除"
   } catch { Warn ("D 层：移除限制失败：" + $_.Exception.Message) }
+}
+
+# =====================================================  自提权
+function Test-Administrator {
+  try {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  } catch { return $false }
+}
+
+function Build-RelaunchArguments([string]$ScriptPath, $Bound) {
+  $list = New-Object System.Collections.Generic.List[string]
+  $list.Add('-NoProfile')
+  $list.Add('-ExecutionPolicy'); $list.Add('Bypass')
+  $list.Add('-File'); $list.Add('"' + $ScriptPath + '"')
+  $skip = @('Elevated', 'NoElevate')
+  foreach ($k in $Bound.Keys) {
+    if ($skip -contains $k) { continue }
+    $v = $Bound[$k]
+    if ($v -is [System.Management.Automation.SwitchParameter]) {
+      if ($v.IsPresent) { $list.Add('-' + $k) }
+    } else {
+      $list.Add('-' + $k)
+      $list.Add('"' + ([string]$v) + '"')
+    }
+  }
+  $list.Add('-Elevated')
+  $list.Add('-NoExit')
+  return ($list -join ' ')
+}
+
+if (-not $Elevated -and -not $NoElevate) {
+  $isAdmin = Test-Administrator
+  if (-not $isAdmin) {
+    if ($DryRun) {
+      Warn "当前不是管理员；DRY RUN 只读不改，跳过提权（正式执行时会自动请求 UAC）。"
+    } else {
+      $relaunch = Build-RelaunchArguments $PSCommandPath $PSBoundParameters
+      Info "写 Program Files 需要管理员，正在请求提权…"
+      Info ("  " + $relaunch)
+      try {
+        $exe = Join-Path $PSHOME 'powershell.exe'
+        if (-not (Test-Path -LiteralPath $exe)) { $exe = 'powershell.exe' }
+        Start-Process -FilePath $exe -Verb RunAs -ArgumentList $relaunch -ErrorAction Stop
+        return
+      } catch {
+        Warn ("提权被取消或失败：" + $_.Exception.Message)
+        Warn "改用管理员 PowerShell 手动执行，或加 -NoElevate 以普通权限继续（可能写不进 Program Files）。"
+        exit 1
+      }
+    }
+  }
 }
 
 # =====================================================  主流程
