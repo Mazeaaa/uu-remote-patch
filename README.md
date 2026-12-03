@@ -33,25 +33,23 @@ A/B 的具体含义、定位方法与证据见 [ANALYSIS.md](ANALYSIS.md)。
 
 ## 下载
 
-Release 提供四个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)）：
+Release 提供三个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch/releases/latest)）：
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
 | Windows x64 | [`UURemote_Setup_4.45.0.4318_gwqd.exe`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Setup_4.45.0.4318_gwqd.exe) | 官方 4.45.0.4318 安装包（未修改） |
 | Windows 补丁 | [`patch-uu-remote-all.cmd`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote-all.cmd) | **推荐**：单文件自包含，双击即用，自动提权并打完全部补丁 |
-| Windows 补丁（源码） | [`patch-uu-remote-all.ps1`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/patch-uu-remote-all.ps1) | 同一份代码的可读源码，需要 `-Version` 等精细参数时用 |
 | Android | [`UURemote_Android_4.49.0_spoof.apk`](https://github.com/Mazeaaa/uu-remote-patch/releases/latest/download/UURemote_Android_4.49.0_spoof.apk) | 4.44 本体 + 4.49 版本号，已去强制更新弹窗 |
 
 校验值（SHA-256）：
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
-983CF723F75581027F0FC6B62BA1E285A5B8283C3EC7354E4616044CCCA1C013  patch-uu-remote-all.ps1
 ADFA64FB4EEF77B5C662D08EF528F6D9AC8C1690E76678B830356FF4CEA75A1E  patch-uu-remote-all.cmd
 04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
 
-> `patch-uu-remote-v2.ps1` 与 `patch-uu-remote.ps1` 仍保留在仓库根目录，能力已被 `patch-uu-remote-all.ps1` 覆盖，不再随 Release 分发。
+> **补丁只发一个文件。** `patch-uu-remote-all.ps1` 是同一份代码的可读源码，留在仓库根目录（[查看](patch-uu-remote-all.ps1)），不随 Release 分发；`patch-uu-remote-v2.ps1` / `patch-uu-remote.ps1` 是历史脚本，同样只在仓库里。
 
 Android 版与官方签名不同，安装前需先卸载官方版本。
 
@@ -167,9 +165,18 @@ D:\Program Files\Netease\GameViewer\GameViewer.exe
 
 > **为什么不是直接双击 `.ps1`？** Windows 默认把 `.ps1` 关联到记事本，双击只是打开文本，不会执行；即使关联到 PowerShell，执行策略也可能拦住。`.cmd` 解决的是「保证被执行 + 带 `-ExecutionPolicy Bypass` + 出错不闪退」，提权本身由脚本完成。
 
-## 进阶：用 .ps1
+## 进阶：用 .ps1（仓库源码）
 
-需要 `-Version` / `-NoSpoof` / `-InstallDir` 这类精细控制时，下载 `patch-uu-remote-all.ps1`（同一份代码），它也会自提权：
+需要 `-Version` / `-NoSpoof` / `-InstallDir` 这类精细控制时，用仓库里的 [`patch-uu-remote-all.ps1`](patch-uu-remote-all.ps1)（同一份代码），它也会自提权。
+
+> **下载来的 `.ps1` 双击闪退？** 这是 Windows 执行策略 + 网络标记导致的：本机策略是 `RemoteSigned` 时，带 Mark-of-the-Web 的脚本会被拒绝执行，窗口一闪就关。
+> 先解除锁定再跑：
+>
+> ```powershell
+> Unblock-File .\patch-uu-remote-all.ps1
+> ```
+>
+> 或者右键文件 → 属性 → 勾选「解除锁定」。这也是推荐用 `.cmd` 的原因：它自带 `-ExecutionPolicy Bypass`，且内嵌代码以 scriptblock 执行，不受文件策略限制。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -DryRun
@@ -215,5 +222,5 @@ powershell -ExecutionPolicy Bypass -File .\patch-uu-remote-all.ps1 -DryRun
 | `UURemote_Setup_4.45.0.4318_gwqd.exe` | Release | 官方 Windows 4.45.0.4318 安装包（未修改） |
 | `UURemote_Android_4.49.0_spoof.apk` | Release | 安卓 4.44 本体 + 4.49 版本号（去弹窗 + 伪装版本） |
 
-> Release 资产共四个：Windows 安装包、一体化补丁（`.cmd` 双击入口 + `.ps1` 本体）、Android 伪装版。其余文件都在仓库根目录直接可见。
+> Release 资产共三个：Windows 安装包、单文件补丁（`.cmd`）、Android 伪装版。`.ps1` 源码留在仓库根目录，不随 Release 分发。
 
