@@ -219,9 +219,12 @@ work\build\build-exe.cmd
 powershell -ExecutionPolicy Bypass -File work\build\build.ps1
 ```
 
-源码单一：`work\build\gui\UUPatch.cs`（图形界面 + 全部引擎逻辑）、`work\build\payload.ps1`（无界面版）。图标由 `work\build\make-icon.ps1` 生成：从已安装的 `GameViewer.exe` 里抽出 16/20/24/32/40/48/64/128/256 九种尺寸，合成 `work\build\gui\uu.ico`，构建时用 `/win32icon` 写进 exe。
+两份源码：`work\build\gui\UUPatch.cs` + `MainForm.cs`（图形界面与全部引擎逻辑，编译成 `UURemotePatch.exe`）、`work\build\payload.ps1`（无界面版，`build.ps1` 会把它复制成根目录的 `patch-uu-remote-all.ps1` 并生成配套 `.cmd`）。图标由 `work\build\make-icon.ps1` 生成：从已安装的 `GameViewer.exe` 里抽出 16/20/24/32/40/48/64/128/256 九种尺寸，合成 `work\build\gui\uu.ico`，构建时用 `/win32icon` 写进 exe。
 
-> 打压缩包时不要用 `Compress-Archive`：它会把中文条目名按 GBK 写入且不置 UTF-8 标志，解压后文件名乱码。用 `work\build\build_zip.py`（Python `zipfile`，显式设 `flag_bits 0x800`）。
+两个坑记录在这里，改构建脚本时别踩：
+
+- **`.ps1` 必须存成 UTF-8 with BOM**。没有 BOM 时中文注释在 PowerShell 5.1 下会吞掉换行，`Add-Type` 之类整段代码被当成注释，报错信息还很难看出真正原因。
+- **打压缩包不要用 `Compress-Archive` / `tar -a`**：它们把中文条目名按 GBK 写入且不置 UTF-8 标志，解压后文件名乱码。用 `work\build\build_zip.py`（Python `zipfile`，显式设 `flag_bits 0x800`）。
 
 ## 注意
 
@@ -234,13 +237,15 @@ powershell -ExecutionPolicy Bypass -File work\build\build.ps1
 
 | 文件 | 位置 | 作用 |
 |---|---|---|
-| `work\build\gui\UUPatch.cs` | 仓库 | **图形界面 + 引擎源码**：无边框界面、自动扫描、4 层补丁、版本伪装、自检 |
+| `work\build\gui\UUPatch.cs` + `MainForm.cs` | 仓库 | **图形界面 + 引擎源码**：无边框界面、自动扫描、4 层补丁、版本伪装、自检 |
+| `work\build\gui\app.manifest` / `uu.ico` | 仓库 | 管理员清单（`requireAdministrator`）与应用图标 |
 | `work\build\payload.ps1` | 仓库 | **无界面版源码**：菜单、参数解析、四组件伪装 + A/B/C/D，自动结束占用进程、写入重试、幂等 |
 | `work\build\build.ps1` / `build-exe.ps1` | 仓库 | 构建脚本：生成 `.cmd` + `.ps1` 双文件版 / 编译 exe |
 | `work\build\make-icon.ps1` | 仓库 | 从已安装客户端提取图标，合成多尺寸 `.ico` |
 | `work\build\build_zip.py` | 仓库 | 打 Release 压缩包（保证中文文件名不乱码） |
-| `patch-uu-remote-all.ps1` | 仓库根目录 | 历史版本源码（与 `payload.ps1` 同源） |
-| `patch-uu-remote-v2.ps1` | 仓库根目录 | **旧脚本**：四组件版本伪装 + A/B 跳转，偏移写死在 4.45 上 |
+| `patch-uu-remote-all.ps1` | 仓库根目录 | **当前版本源码**：由 `build.ps1` 从 `work\build\payload.ps1` 生成，与 Release 里 `5.patch-uu-remote-all.ps1` 内容一致 |
+| `patch-uu-remote-all.cmd` | 仓库根目录 | **当前版本启动器**：菜单式，与 Release 里 `4.Run_patch.cmd` 内容一致 |
+| `patch-uu-remote-v2.ps1` | 仓库根目录 | **旧脚本**：四组件版本伪装 + A/B 跳转，偏移写死在 4.45.0.4318 上 |
 | `patch-uu-remote.ps1` | 仓库根目录 | **旧脚本（v1）**：只改 1 处版本串，会 `exit(-1)`，仅作资料保留 |
 | `watch-version.ps1` | 仓库根目录 | **可选守护脚本**：比对 `bin\GameViewer.exe` 哈希，发现被替换可自动回滚 |
 | `ANALYSIS.md` | 仓库根目录 | 逆向笔记：两处跳转的反汇编、定位签名与启发式规则 |
