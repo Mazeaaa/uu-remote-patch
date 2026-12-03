@@ -52,14 +52,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# 全链路统一 UTF-8：控制台代码页和 PowerShell 输出编码一起改。
-# 只改一边会出现「复制出来正常、屏幕上乱码」——那是 UTF-8 字节被按 GBK 渲染。
+# 对齐控制台编码：读出窗口真实代码页（chcp 的结果），让 PowerShell 按同一个编码输出。
+# 不写死 936 / 65001 —— 只读不改，哪种窗口都不会出现「字节和渲染错位」。
+$script:ConsoleCp = 0
 try {
-  $null = (chcp 65001) 2>$null
-  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-  $OutputEncoding = [System.Text.Encoding]::UTF8
+  $rawCp = (chcp 2>$null | Out-String)
+  if ($rawCp -match "(\d{3,5})") { $script:ConsoleCp = [int]$Matches[1] }
 } catch {}
-
+if ($script:ConsoleCp -gt 0) {
+  try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding($script:ConsoleCp)
+    $OutputEncoding = [Console]::OutputEncoding
+  } catch {}
+}
 $script:Enc1252   = [System.Text.Encoding]::GetEncoding(28591)
 $script:ProcNms = @("GameViewer", "GameViewerServer", "GameViewerHealthd", "GameViewerLauncher")
 $script:Targets = @("bin\GameViewer.exe", "bin\GameViewerServer.exe", "bin\GameViewerHealthd.exe", "bin\GameViewerLauncher.exe")

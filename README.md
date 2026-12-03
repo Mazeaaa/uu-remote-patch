@@ -45,7 +45,7 @@ Release 提供三个文件（[v1.2.0](https://github.com/Mazeaaa/uu-remote-patch
 
 ```
 49C9EAC9566C528FA46C736E705EDA5F7D9EA760CB6349BF9DB81BAAB7B939AA  UURemote_Setup_4.45.0.4318_gwqd.exe
-CB8C44AFC964A78EDE2A782B975DE7B21723BE40B787AE9814897F57441B4303  patch-uu-remote-all.cmd
+ED1CD2D4F924F74152A7E5042D2892C756F8BB3A394F475FE4508FF890C76409  patch-uu-remote-all.cmd
 04BD7BC41959132FBA716FECBE7C7AD35E1ADA7239CD0611C925FFF88167E346  UURemote_Android_4.49.0_spoof.apk
 ```
 
@@ -134,7 +134,9 @@ D:\Program Files\Netease\GameViewer\GameViewer.exe
 
 脚本会自己关客户端，不需要先手动退出。
 
-> **不会乱码**：`.cmd` 开头 `chcp 65001` 把控制台切到 UTF-8，payload 里再把 `[Console]::OutputEncoding` 强制设为 UTF-8 —— 两边编码一致，所以不会出现「UTF-8 字节被按 GBK 渲染」的花屏。936 / 65001 两种终端都逐字节验证过。
+> **不会乱码**：payload 启动时执行 `chcp` 读出窗口**真实**代码页，再把 `[Console]::OutputEncoding` 设成同一个 —— 只读不改，所以 936 窗口输出 GBK、65001 窗口输出 UTF-8，两边永远对得上。
+>
+> 两种终端都逐字节验证过。运行时第一行会打印 `[i] patch build ...`，可以用它确认跑的是不是最新版。
 >
 > 如果仍然看到乱码但**复制出来是正常中文**，那是终端字体不支持中文 —— 右键窗口标题栏 → 属性 → 字体，换成「新宋体」或「微软雅黑」。
 
